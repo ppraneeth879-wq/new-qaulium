@@ -1,6 +1,6 @@
-# Qaulium AI - Project Status
+# Qaulium AI Project Status
 
-Last Updated: 2026-03-31
+Last Updated: 2026-04-01
 Owner: Founder-Operator Office
 Runtime Constraint: Docker-only
 Excluded Scope: CI/CD and pipeline automation
@@ -9,183 +9,142 @@ Excluded Scope: CI/CD and pipeline automation
 
 ## 1. Overall Status
 
-Project Phase: Planning / Architecture
+Program Stage: Phase 0 (Rebrand and Cleanup Planning Complete, Execution Pending)
 Overall Health: Green
-Delivery Confidence: Medium
-Scope Size: Extremely Large
-Current Priority: Foundation Definition
+Delivery Confidence: Medium-High
+Current Priority: Execute Phase 0 manifest safely
 
 ---
 
-## 2. Current Objectives
+## 2. This Run Summary
 
-1. Finalize product scope and phased roadmap
-2. Audit Langflow base project for reusable components
-3. Define Qaulium AI information architecture
-4. Define shared design system and unified layout
-5. Establish canonical quantum IR strategy
-6. Prepare initial module implementation order
-7. Maintain documentation discipline from day one
+Completed this run:
 
----
+1. Repository-wide architecture and surface audit completed (backend, frontend, docker, docs, settings, routes, API, model layers).
+2. High-risk migration hotspot identified: settings/env-prefix coupling to `LANGFLOW_`.
+3. Placeholder-only Qaulium namespaces confirmed (not functionally implemented).
+4. PRD rewritten into repository-grounded transformation contract with explicit Phase 0 manifest and acceptance criteria.
+5. Tracking documents aligned to implementation reality.
 
-## 3. Current State Summary
+Not completed this run:
 
-- Base project identified: Langflow
-- Base project cloned and running locally via Docker
-- Product rebrand target: Qaulium AI
-- Parsed PDF requirements ingested
-- PRD draft created
-- Logbook structure created
-- Status tracking structure created
+1. No functional code refactor applied yet.
+2. No runtime validation run after rebrand (because rebrand changes are not implemented yet).
 
 ---
 
-## 4. Scope Summary
+## 3. Phase 0 Gate Status
 
-### Included
-
-- Existing useful Langflow features
-- All parsed PDF feature categories and sub-features
-- Shared UI/UX system
-- Docker-only runtime
-- Logbook and project status tracking
-
-### Excluded
-
-- CI/CD
-- pipeline automation
-- deployment workflow automation
-- non-Docker runtime assumptions
+| Gate | Description | Status |
+| --- | --- | --- |
+| G0-1 | Repo audit with evidence | Done |
+| G0-2 | Rebrand/cleanup manifest defined | Done |
+| G0-3 | Env compatibility migration design | Done |
+| G0-4 | Core rebrand code edits | Pending |
+| G0-5 | CI/CD and conflicting docs cleanup execution | Pending |
+| G0-6 | Docker-only runbook finalization | Pending |
+| G0-7 | Runtime verification after edits | Pending |
 
 ---
 
-## 5. Module Status Overview
+## 4. Active Objectives (Immediate)
 
-| Module                       | Status  | Notes                                   |
-| ---------------------------- | ------- | --------------------------------------- |
-| Platform Shell               | Planned | Needs IA and design token definitions   |
-| Branding                     | Planned | Qaulium AI identity not yet implemented |
-| Project/Workspace Management | Planned | Can reuse patterns from Langflow        |
-| Visual Circuit Builder       | Planned | High priority MVP                       |
-| Code IDE                     | Planned | High priority MVP                       |
-| Notebook                     | Planned | Post-IDE or parallel                    |
-| Framework Transpilation      | Planned | MVP partial support recommended         |
-| Circuit Visualization        | Planned | MVP partial support recommended         |
-| State Visualization          | Planned | MVP partial support recommended         |
-| Hardware Topology            | Planned | MVP-lite feasible                       |
-| Simulation Engine            | Planned | Core MVP area                           |
-| Real Hardware Execution      | Planned | Integrations phased                     |
-| AI Assistant                 | Planned | Core differentiator                     |
-| Debugger                     | Planned | Core differentiator                     |
-| Digital Twins                | Planned | Phase 4+                                |
-| QEC Playground               | Planned | Phase 5+                                |
-| Physics Labs                 | Planned | Phase 5+                                |
-| QML Workbench                | Planned | Phase 5+                                |
-| Pulse Engine                 | Planned | Phase 5+                                |
-| Formal Verification          | Planned | Phase 4+                                |
-| Collaboration                | Planned | Phase 6+                                |
-| Education & Community        | Planned | Phase 6+                                |
-| Enterprise & API             | Planned | Phase 7+                                |
-| Unique Innovations           | Planned | Distributed across roadmap              |
+1. Implement Priority A rebrand edits in runtime-critical files.
+2. Add dual-read env compatibility (`QAULIUM_*` primary, `LANGFLOW_*` fallback).
+3. Clean product-facing docs to enforce Docker-only policy and no CI/CD narrative.
+4. Validate backend and frontend startup through Docker path.
+5. Log all removals/refactors with immutable evidence in Logbook.
 
 ---
 
-## 6. MVP Recommendation Status
+## 5. Scope Classification Snapshot
 
-MVP Scope Decision: Pending Approval
+### Retain
 
-### Proposed MVP Includes
+- Core FastAPI lifecycle and service architecture
+- Database service/model/migration foundations
+- Frontend routing/state/component infrastructure
+- Docker baseline build and compose assets
 
-- Unified platform shell
-- Project/workspace basics
-- Visual circuit builder v1
-- Code IDE v1
-- Visual-code synchronization v1
-- Import/export core formats
-- Simulation engine v1
-- Core state visualization
-- Debugger v1
-- AI assistant v1
-- Framework transpilation v1
-- Hardware topology view v1
+### Retain with Refactor
 
----
+- Langflow naming across startup, routes, docs, and settings
+- API descriptions and user-facing labels
+- package identity and runtime copy
 
-## 7. Immediate Next Actions
+### Deprecate or Remove
 
-| Priority | Action                              | Owner        | Status  |
-| -------- | ----------------------------------- | ------------ | ------- |
-| P0       | Audit Langflow repository structure | Engineering  | Pending |
-| P0       | Approve MVP module scope            | Founder      | Pending |
-| P0       | Define Qaulium AI design system     | Design       | Pending |
-| P0       | Define canonical quantum IR         | Architecture | Pending |
-| P1       | Define monorepo/module structure    | Engineering  | Pending |
-| P1       | Create architecture documentation   | Architecture | Pending |
-| P1       | Draft database/domain model         | Backend      | Pending |
-| P1       | Draft page wireframes               | Design       | Pending |
+- CI/CD operational guidance in product docs
+- legacy deployment guidance that conflicts with Docker-only strategy
+- stale automation/configuration files not needed for Qaulium product track
 
 ---
 
-## 8. Risks
+## 6. Risks and Controls
 
-### High Risks
+### R1: Breaking startup/config during env rename
 
-1. Scope explosion
-2. Loss of UI consistency across modules
-3. Underestimating simulation/debugger complexity
-4. Overcommitting to integrations too early
-5. Delaying canonical IR definition
+Control:
 
-### Mitigations
+- dual env support layer
+- staged deprecation warnings
+- targeted verification sequence
 
-1. Strict phased roadmap
-2. Shared design system
-3. MVP-first sequencing
-4. Modular architecture
-5. Documentation-first governance
+### R2: Over-deleting necessary artifacts during cleanup
 
----
+Control:
 
-## 9. Decisions in Effect
+- classify before delete
+- preserve evidence in logbook
+- quarantine when uncertain
 
-| Decision ID | Summary                                           | Status |
-| ----------- | ------------------------------------------------- | ------ |
-| DEC-0001    | Product name is Qaulium AI                        | Active |
-| DEC-0002    | Docker-only runtime                               | Active |
-| DEC-0003    | No CI/CD scope allowed                            | Active |
-| DEC-0004    | Common UI/UX and shared layout across all modules | Active |
-| DEC-0005    | Langflow is the base project and will be extended | Active |
+### R3: Scope drift into Phase 1+ before Phase 0 closes
+
+Control:
+
+- enforce gate closure criteria before new module expansion
 
 ---
 
-## 10. Documentation Status
+## 7. Decision Register (Active)
 
-| Document     | Status      |
-| ------------ | ----------- |
-| PRD.md       | Drafted     |
-| Logbook.md   | Initialized |
-| Status.md    | Initialized |
-| Module specs | Not started |
-
----
-
-## 11. Founder Notes
-
-Qaulium AI is a large-platform startup effort, not a simple feature extension.
-Success depends on:
-
-- modular architecture
-- strict prioritization
-- consistent design language
-- strong docs and operational discipline
-- phased implementation
+| Decision ID | Decision | Status |
+| --- | --- | --- |
+| DEC-0001 | Product name is Qaulium AI | Active |
+| DEC-0002 | Docker-only runtime strategy | Active |
+| DEC-0003 | No CI/CD scope in product transformation | Active |
+| DEC-0004 | Preserve useful Langflow foundations | Active |
+| DEC-0005 | Phase 0 must be cleanup/rebrand first | Active |
 
 ---
 
-## 12. Change Protocol
+## 8. Next Actions
 
-- Update this file whenever project status materially changes
-- Append operational history to Logbook.md
-- Do not use this file as a deletion-based history system
-- Reflect actual implementation truth, not aspiration only
+| Priority | Action | Owner | Status |
+| --- | --- | --- | --- |
+| P0 | Apply Priority A rebrand edits | Engineering | Pending |
+| P0 | Implement env compatibility layer | Engineering | Pending |
+| P0 | Clean docs to Docker-only and no-CI/CD | Product + Engineering | Pending |
+| P1 | Run Docker-based verification pass | Engineering | Pending |
+| P1 | Prepare Phase 1 execution plan after gate closure | Architecture | Pending |
+
+---
+
+## 9. Documentation State
+
+| Document | State |
+| --- | --- |
+| PRD.md | Updated (repo-grounded) |
+| Status.md | Updated |
+| Logbook.md | Updated with appended audit entry |
+| mindset.md | Created (3000+ word operating doctrine) |
+| ARCHITECTURE.md | Created |
+| DOCKER.md | Created |
+
+---
+
+## 10. Status Integrity Rules
+
+1. This file tracks actual state only.
+2. Aspirational items remain marked Pending until executed.
+3. Every substantial run must update this file and append Logbook.
