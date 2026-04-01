@@ -20,6 +20,7 @@ export const ENABLE_KNOWLEDGE_BASES = true;
 export const ENABLE_INSPECTION_PANEL = true;
 
 export const ENABLE_MCP_COMPOSER =
-  import.meta.env.LANGFLOW_MCP_COMPOSER_ENABLED === "true";
+  (import.meta.env.QAULIUM_MCP_COMPOSER_ENABLED ??
+    import.meta.env.LANGFLOW_MCP_COMPOSER_ENABLED) === "true";
 export const ENABLE_NEW_SIDEBAR = true;
 export const ENABLE_FETCH_CREDENTIALS = false;

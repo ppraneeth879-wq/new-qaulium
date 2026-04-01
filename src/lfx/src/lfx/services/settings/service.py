@@ -3,6 +3,7 @@ from __future__ import annotations
 from lfx.services.base import Service
 from lfx.services.settings.auth import AuthSettings
 from lfx.services.settings.base import Settings
+from lfx.utils.env_alias import sync_prefixed_environment
 
 
 class SettingsService(Service):
@@ -16,6 +17,7 @@ class SettingsService(Service):
     @classmethod
     def initialize(cls) -> SettingsService:
         # Check if a string is a valid path or a file name
+        sync_prefixed_environment()
 
         settings = Settings()
         if not settings.config_dir:

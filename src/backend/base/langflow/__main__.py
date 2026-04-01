@@ -20,6 +20,7 @@ from httpx import HTTPError
 from jwt import InvalidTokenError
 from lfx.log.logger import configure, logger
 from lfx.services.settings.constants import DEFAULT_SUPERUSER, DEFAULT_SUPERUSER_PASSWORD
+from lfx.utils.env_alias import get_prefixed_env, sync_prefixed_environment
 from multiprocess import cpu_count
 from multiprocess.context import Process
 from packaging import version as pkg_version
@@ -50,7 +51,7 @@ try:
     from lfx.cli.commands import serve_command
     from lfx.cli.run import run as lfx_run
 
-    lfx_app = typer.Typer(name="lfx", help="Langflow Executor commands")
+    lfx_app = typer.Typer(name="lfx", help="Qaulium AI Executor commands")
     lfx_app.command(name="serve", help="Serve a flow as an API", no_args_is_help=True)(serve_command)
     lfx_app.command(name="run", help="Run a flow directly", no_args_is_help=True)(lfx_run)
 
@@ -270,7 +271,7 @@ def run(
     ),
     ssl_key_file_path: str | None = typer.Option(None, help="Defines the SSL key file path.", show_default=False),
 ) -> None:
-    """Run Langflow."""
+    """Run Qaulium AI."""
     if env_file:
         if is_settings_service_initialized():
             err = (
@@ -283,7 +284,9 @@ def run(
         load_dotenv(env_file, override=True)
 
     # Set and normalize log level, with precedence: cli > env > default
-    log_level = (log_level or os.environ.get("LANGFLOW_LOG_LEVEL") or "info").lower()
+    sync_prefixed_environment()
+    log_level = (log_level or get_prefixed_env("LOG_LEVEL", "info") or "info").lower()
+    os.environ["QAULIUM_LOG_LEVEL"] = log_level
     os.environ["LANGFLOW_LOG_LEVEL"] = log_level
 
     configure(log_level=log_level, log_file=log_file, log_rotation=log_rotation)
@@ -292,7 +295,7 @@ def run(
     verbose = log_level == "debug"
     progress = create_langflow_progress(verbose=verbose)
 
-    # Step 0: Initializing Langflow
+    # Step 0: Initializing Qaulium AI
     with progress.step(0):
         logger.debug(f"Loading config from file: '{env_file}'" if env_file else "No env_file provided.")
         set_var_for_macos_issue()
@@ -301,7 +304,12 @@ def run(
     # Step 1: Checking Environment
     with progress.step(1):
         for key, value in os.environ.items():
-            new_key = key.replace("LANGFLOW_", "")
+            if key.startswith("LANGFLOW_"):
+                new_key = key.replace("LANGFLOW_", "", 1)
+            elif key.startswith("QAULIUM_"):
+                new_key = key.replace("QAULIUM_", "", 1)
+            else:
+                continue
             if hasattr(settings_service.auth_settings, new_key):
                 setattr(settings_service.auth_settings, new_key, value)
 

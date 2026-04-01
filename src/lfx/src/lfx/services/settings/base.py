@@ -18,6 +18,7 @@ from lfx.constants import BASE_COMPONENTS_PATH
 from lfx.log.logger import logger
 from lfx.serialization.constants import MAX_ITEMS_LENGTH, MAX_TEXT_LENGTH
 from lfx.services.settings.constants import AGENTIC_VARIABLES, VARIABLES_TO_GET_FROM_ENVIRONMENT
+from lfx.utils.env_alias import get_prefixed_env, sync_prefixed_environment
 from lfx.utils.util_strings import is_valid_database_url, sanitize_database_url
 
 
@@ -58,12 +59,12 @@ class CustomSource(EnvSettingsSource):
 
 
 class Settings(BaseSettings):
-    # Define the default LANGFLOW_DIR
+    # Define the default QAULIUM_DIR
     config_dir: str | None = None
-    # Define if langflow db should be saved in config dir or
-    # in the langflow directory
+    # Define if qaulium db should be saved in config dir or
+    # in the package directory
     save_db_in_config_dir: bool = False
-    """Define if langflow database should be saved in LANGFLOW_CONFIG_DIR or in the langflow directory
+    """Define if qaulium database should be saved in QAULIUM_CONFIG_DIR or in the package directory
     (i.e. in the package directory)."""
 
     knowledge_bases_dir: str | None = "~/.langflow/knowledge_bases"
@@ -213,7 +214,7 @@ class Settings(BaseSettings):
     """Timeout for the API calls in seconds."""
     frontend_timeout: int = 0
     """Timeout for the frontend API calls in seconds."""
-    user_agent: str = "langflow"
+    user_agent: str = "qaulium-ai"
     """User agent for the API calls."""
     backend_only: bool = False
     """If set to True, Langflow will not serve the frontend."""
@@ -366,8 +367,8 @@ class Settings(BaseSettings):
     def validate_runtime_port(cls, value):
         """Parse port from Kubernetes service discovery env vars.
 
-        Kubernetes auto-creates env vars like LANGFLOW_RUNTIME_PORT=tcp://<ip>:<port>
-        for services, which collides with the LANGFLOW_ env prefix. Extract the port
+        Kubernetes auto-creates env vars like QAULIUM_RUNTIME_PORT=tcp://<ip>:<port>
+        for services, which collides with the QAULIUM_ env prefix. Extract the port
         number from URL-like values instead of failing.
         """
         if value is None:
@@ -422,7 +423,7 @@ class Settings(BaseSettings):
     @classmethod
     def set_user_agent(cls, value):
         if not value:
-            value = "Langflow"
+            value = "Qaulium AI"
         import os
 
         os.environ["USER_AGENT"] = value
@@ -460,8 +461,6 @@ class Settings(BaseSettings):
     @field_validator("variables_to_get_from_environment", mode="before")
     @classmethod
     def set_variables_to_get_from_environment(cls, value):
-        import os
-
         if isinstance(value, str):
             value = value.split(",")
 
@@ -469,7 +468,7 @@ class Settings(BaseSettings):
 
         # Add agentic variables if agentic_experience is enabled
         # Check env var directly since we can't access instance attributes in validator
-        if os.getenv("LANGFLOW_AGENTIC_EXPERIENCE", "true").lower() == "true":
+        if (get_prefixed_env("AGENTIC_EXPERIENCE", "true") or "true").lower() == "true":
             result.extend(AGENTIC_VARIABLES)
 
         return list(set(result))
@@ -488,8 +487,8 @@ class Settings(BaseSettings):
             from platformdirs import user_cache_dir
 
             # Define the app name and author
-            app_name = "langflow"
-            app_author = "langflow"
+            app_name = "qaulium"
+            app_author = "qaulium"
 
             # Get the cache directory for the application
             cache_dir = user_cache_dir(app_name, app_author)
@@ -515,9 +514,9 @@ class Settings(BaseSettings):
             msg = f"Invalid database_url provided: '{sanitized}'"
             raise ValueError(msg)
 
-        if langflow_database_url := os.getenv("LANGFLOW_DATABASE_URL"):
-            value = langflow_database_url
-            logger.debug("Using LANGFLOW_DATABASE_URL env variable")
+        if env_database_url := get_prefixed_env("DATABASE_URL"):
+            value = env_database_url
+            logger.debug("Using QAULIUM_DATABASE_URL / LANGFLOW_DATABASE_URL env variable")
         else:
             # Originally, we used sqlite:///./langflow.db
             # so we need to migrate to the new format
@@ -592,9 +591,9 @@ class Settings(BaseSettings):
         appended to the provided list if not already present. If the input list is empty or missing, it is
         set to an empty list.
         """
-        if os.getenv("LANGFLOW_COMPONENTS_PATH"):
-            logger.debug("Adding LANGFLOW_COMPONENTS_PATH to components_path")
-            langflow_component_path = os.getenv("LANGFLOW_COMPONENTS_PATH")
+        if components_path_env := get_prefixed_env("COMPONENTS_PATH"):
+            logger.debug("Adding QAULIUM_COMPONENTS_PATH / LANGFLOW_COMPONENTS_PATH to components_path")
+            langflow_component_path = components_path_env
             if Path(langflow_component_path).exists() and langflow_component_path not in value:
                 if isinstance(langflow_component_path, list):
                     for path in langflow_component_path:
@@ -613,7 +612,7 @@ class Settings(BaseSettings):
             value = [str(p) if isinstance(p, Path) else p for p in value]
         return value
 
-    model_config = SettingsConfigDict(validate_assignment=True, extra="ignore", env_prefix="LANGFLOW_")
+    model_config = SettingsConfigDict(validate_assignment=True, extra="ignore", env_prefix="QAULIUM_")
 
     async def update_from_yaml(self, file_path: str, *, dev: bool = False) -> None:
         new_settings = await load_settings_from_yaml(file_path)
@@ -662,6 +661,7 @@ class Settings(BaseSettings):
         dotenv_settings: PydanticBaseSettingsSource,
         file_secret_settings: PydanticBaseSettingsSource,
     ) -> tuple[PydanticBaseSettingsSource, ...]:
+        sync_prefixed_environment()
         return (CustomSource(settings_cls),)
 
 

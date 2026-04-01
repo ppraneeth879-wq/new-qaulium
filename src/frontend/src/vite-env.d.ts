@@ -12,8 +12,8 @@ declare global {
     interface ElementChildrenAttribute
       extends React.JSX.ElementChildrenAttribute {}
     interface IntrinsicAttributes extends React.JSX.IntrinsicAttributes {}
-    interface IntrinsicClassAttributes<T>
-      extends React.JSX.IntrinsicClassAttributes<T> {}
+    interface IntrinsicClassAttributes<T> extends React.JSX
+      .IntrinsicClassAttributes<T> {}
     interface IntrinsicElements extends React.JSX.IntrinsicElements {}
   }
 }
@@ -22,6 +22,8 @@ interface ImportMetaEnv {
   readonly BACKEND_URL: string;
   readonly ACCESS_TOKEN_EXPIRE_SECONDS: string;
   readonly CI: string;
+  readonly QAULIUM_AUTO_LOGIN: string;
+  readonly QAULIUM_MCP_COMPOSER_ENABLED: string;
   readonly LANGFLOW_AUTO_LOGIN: string;
   readonly LANGFLOW_MCP_COMPOSER_ENABLED: string;
 }

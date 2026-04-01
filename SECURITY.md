@@ -1,8 +1,8 @@
-# 🛡️ Langflow Security Policy & Responsible Disclosure
+# 🛡️ Qaulium AI Security Policy & Responsible Disclosure
 
 ## Security Policy
 
-This security policy applies to all public projects under the langflow-ai organization on GitHub. We prioritize security and continuously work to safeguard our systems. However, vulnerabilities can still exist. If you identify a security issue, please report it to us so we can address it promptly.
+This security policy applies to the Qaulium AI codebase. Qaulium AI is currently built from a Langflow-derived foundation, so historical advisories and upstream references can still appear in this document. If you identify a security issue, report it so we can assess and remediate promptly.
 
 ### Security/Bugfix Versions
 
@@ -15,7 +15,7 @@ We encourage responsible disclosure of security vulnerabilities. If you find som
 
 ### How to Report
 
-Use the "Report a vulnerability" button under the "Security" tab of the [Langflow GitHub repository](https://github.com/langflow-ai/langflow/security). This creates a private communication channel between you and the maintainers.
+Use the "Report a vulnerability" button under the "Security" tab of the [repository](https://github.com/langflow-ai/langflow/security). This creates a private communication channel between you and the maintainers.
 
 ### Reporting Guidelines
 
@@ -34,9 +34,9 @@ Use the "Report a vulnerability" button under the "Security" tab of the [Langflo
 - Do not publicly disclose vulnerabilities until we have assessed, resolved, and notified affected users
 - If you plan to present your research (e.g., at a conference or in a blog), share a draft with us at least 30 days in advance for review
 - Avoid including:
-  - Data from any Langflow customer projects
-  - Langflow user/customer information
-  - Details about Langflow employees, contractors, or partners
+  - Data from any Qaulium AI customer projects
+  - Qaulium AI user/customer information
+  - Details about Qaulium AI employees, contractors, or partners
 
 We appreciate your efforts in helping us maintain a secure platform and look forward to working together to resolve any issues responsibly.
 
@@ -47,6 +47,7 @@ We appreciate your efforts in helping us maintain a secure platform and look for
 Langflow's [API Request component](https://docs.langflow.org/api-request) allows arbitrary HTTP requests within a flow. In versions < 1.7.1, this component did not block private IP ranges (`127.0.0.1`, `10/172/192` ranges) or cloud metadata endpoints (`169.254.169.254`), enabling Server-Side Request Forgery (SSRF) attacks.
 
 **Potential security impact:**
+
 - Attackers with API key access can access internal administrative endpoints, metadata services, and internal databases/services
 - Foothold for attacking internal services by abusing inter-service trust
 - Non-blind SSRF: Response bodies are returned to the client, enabling immediate data exfiltration
@@ -60,6 +61,7 @@ Langflow's [API Request component](https://docs.langflow.org/api-request) allows
 When creating a flow through the [`/api/v1/flows/`](https://docs.langflow.org/api-flows) endpoint, if an arbitrary path is specified in the request body's `fs_path`, the server serializes the flow object into JSON and creates/overwrites a file at that path. In versions < 1.7.1, there is no path restriction, normalization, or allowed directory enforcement, so absolute paths (e.g., `/etc/poc.txt`) are interpreted as-is.
 
 **Potential security impact:**
+
 - Authenticated arbitrary file write (within server permission scope): Risk of corrupting configuration/log/task files, disrupting application behavior, and tampering with files read by other components
 - Both absolute and relative paths are allowed, enabling base directory traversal
 - Risk of overwriting system files increases in environments with root privileges or weak mount/permission settings
@@ -109,14 +111,14 @@ For more information, see [LangChain bundle documentation](https://docs.langflow
 **CVE:** [CVE-2024-21513](https://nvd.nist.gov/vuln/detail/CVE-2024-21513) (langchain-experimental arbitrary code execution).
 **Fixed in**: Langflow >= 1.8.0
 
-### No API key required if running Langflow with `LANGFLOW_AUTO_LOGIN=true` and `LANGFLOW_SKIP_AUTH_AUTO_LOGIN=true`
+### No API key required if running with auto-login and skip-auth enabled
 
-In Langflow versions earlier than 1.5, if `LANGFLOW_AUTO_LOGIN=true`, then Langflow automatically logs users in as a superuser without requiring authentication. In this case, API requests don't require a Langflow API key.
+In versions earlier than 1.5, if auto-login was enabled (`QAULIUM_AUTO_LOGIN=true` or legacy `LANGFLOW_AUTO_LOGIN=true`), users were automatically logged in as a superuser without authentication. In this case, API requests did not require an API key.
 
-In Langflow version 1.5, a Langflow API key is required to authenticate requests.
-Setting `LANGFLOW_SKIP_AUTH_AUTO_LOGIN=true` and `LANGFLOW_AUTO_LOGIN=true` skips authentication for API requests. However, the `LANGFLOW_SKIP_AUTH_AUTO_LOGIN` option will be removed in v1.6.
+In version 1.5, an API key is required to authenticate requests.
+Setting `QAULIUM_SKIP_AUTH_AUTO_LOGIN=true` (or legacy `LANGFLOW_SKIP_AUTH_AUTO_LOGIN=true`) together with `QAULIUM_AUTO_LOGIN=true` (or legacy `LANGFLOW_AUTO_LOGIN=true`) skips authentication for API requests. The skip-auth auto-login option is removed after this transition period.
 
-`LANGFLOW_SKIP_AUTH_AUTO_LOGIN=true` is the default behavior, so users do not need to change existing workflows in 1.5. To update your workflows to require authentication, set `LANGFLOW_SKIP_AUTH_AUTO_LOGIN=false`.
+To require authentication, set `QAULIUM_SKIP_AUTH_AUTO_LOGIN=false` (or `LANGFLOW_SKIP_AUTH_AUTO_LOGIN=false` in legacy environments).
 
 For more information, see [API keys and authentication](https://docs.langflow.org/api-keys-and-authentication).
 
@@ -129,13 +131,11 @@ The `langflow superuser` CLI command can present a privilege escalation risk if 
 #### Security Measures
 
 1. **Authentication Required in Production**
-
-   - When `LANGFLOW_AUTO_LOGIN=false`, superuser creation requires authentication
+   - When `QAULIUM_AUTO_LOGIN=false` (or `LANGFLOW_AUTO_LOGIN=false`), superuser creation requires authentication
    - Use `--auth-token` parameter with a valid superuser API key or JWT token
 
 2. **Disable CLI Superuser Creation**
-
-   - Set `LANGFLOW_ENABLE_SUPERUSER_CLI=false` to disable the command entirely
+   - Set `QAULIUM_ENABLE_SUPERUSER_CLI=false` (or `LANGFLOW_ENABLE_SUPERUSER_CLI=false`) to disable the command entirely
    - Strongly recommended for production environments
 
 3. **Secure AUTO_LOGIN Setting**
@@ -146,17 +146,17 @@ The `langflow superuser` CLI command can present a privilege escalation risk if 
 
 ```bash
 # Recommended production settings
-export LANGFLOW_AUTO_LOGIN=false
-export LANGFLOW_ENABLE_SUPERUSER_CLI=false
-export LANGFLOW_SUPERUSER="<your-superuser-username>"
-export LANGFLOW_SUPERUSER_PASSWORD="<your-superuser-password>"
-export LANGFLOW_DATABASE_URL="<your-production-database-url>" # e.g. "postgresql+psycopg://langflow:secure_pass@db.internal:5432/langflow"
-export LANGFLOW_SECRET_KEY="your-strong-random-secret-key"
+export QAULIUM_AUTO_LOGIN=false
+export QAULIUM_ENABLE_SUPERUSER_CLI=false
+export QAULIUM_SUPERUSER="<your-superuser-username>"
+export QAULIUM_SUPERUSER_PASSWORD="<your-superuser-password>"
+export QAULIUM_DATABASE_URL="<your-production-database-url>" # e.g. "postgresql+psycopg://qaulium:secure_pass@db.internal:5432/qaulium"
+export QAULIUM_SECRET_KEY="your-strong-random-secret-key"
 ```
 
 ## Secret Key Rotation
 
-The `LANGFLOW_SECRET_KEY` is used for:
+The `QAULIUM_SECRET_KEY` (legacy `LANGFLOW_SECRET_KEY`) is used for:
 
 - **JWT signing**: Access tokens, refresh tokens
 - **Fernet encryption**: Stored credentials, encrypted variables, MCP auth settings
@@ -166,7 +166,7 @@ User passwords use bcrypt and are **not affected** by key rotation.
 ### Running the Migration
 
 ```bash
-# Stop Langflow first, then:
+# Stop Qaulium AI first, then:
 
 # Preview what will be migrated
 uv run python scripts/migrate_secret_key.py --dry-run
@@ -174,7 +174,7 @@ uv run python scripts/migrate_secret_key.py --dry-run
 # Run the migration
 uv run python scripts/migrate_secret_key.py
 
-# Start Langflow
+# Start Qaulium AI
 ```
 
 The script will:
@@ -192,10 +192,10 @@ If the database migration fails, no changes are made - the transaction rolls bac
 The default config directory varies by platform:
 
 - **macOS**: `~/Library/Caches/langflow`
-- **Linux**: `~/.cache/langflow`
-- **Windows**: `C:\Users\<user>\AppData\Local\langflow\langflow\Cache`
+- **Linux**: `~/.cache/qaulium`
+- **Windows**: `C:\Users\<user>\AppData\Local\qaulium\qaulium\Cache`
 
-Override with `LANGFLOW_CONFIG_DIR` environment variable or `--config-dir` flag.
+Override with `QAULIUM_CONFIG_DIR` (or legacy `LANGFLOW_CONFIG_DIR`) environment variable or `--config-dir` flag.
 
 ### CLI Options
 
@@ -204,7 +204,7 @@ uv run python scripts/migrate_secret_key.py --help
 
 Options:
   --dry-run          Preview changes without modifying anything
-  --config-dir PATH  Langflow config directory (default: platform-specific)
+   --config-dir PATH  Qaulium AI config directory (default: platform-specific)
   --database-url URL Database connection URL (default: sqlite in config dir)
   --old-key KEY      Current secret key (default: read from config dir)
   --new-key KEY      New secret key (default: auto-generated)
@@ -214,7 +214,7 @@ Options:
 
 | Location               | Data                             | Notes            |
 | ---------------------- | -------------------------------- | ---------------- |
-| `user.store_api_key`   | Langflow Store API key           | Fernet encrypted |
+| `user.store_api_key`   | Qaulium AI Store API key         | Fernet encrypted |
 | `variable.value`       | All variable values              | Fernet encrypted |
 | `folder.auth_settings` | MCP oauth_client_secret, api_key | Fernet encrypted |
 
@@ -223,4 +223,3 @@ Options:
 Even with migration, these cannot be preserved:
 
 - **Active sessions**: Users must log in again (JWT tokens are invalidated)
-

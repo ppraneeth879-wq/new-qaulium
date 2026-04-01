@@ -1,6 +1,12 @@
 import os
 
-DEV = os.getenv("LANGFLOW_DEV", "false").lower() == "true"
+
+def _get_dev_value() -> bool:
+    raw = os.getenv("QAULIUM_DEV", os.getenv("LANGFLOW_DEV", "false"))
+    return str(raw).lower() == "true"
+
+
+DEV = _get_dev_value()
 
 
 def _set_dev(value) -> None:

@@ -5,7 +5,10 @@ langflow.* to lfx.* to maintain compatibility with existing code that
 references the old langflow module structure.
 """
 
+from lfx.utils.env_alias import sync_prefixed_environment
 from langflow.helpers.windows_postgres_helper import configure_windows_postgres_event_loop
+
+sync_prefixed_environment()
 
 configure_windows_postgres_event_loop(source="package_init")
 

@@ -27,12 +27,10 @@ Policy: Docker is the only supported runtime path for this program.
 
 The repository includes several Docker-related entry points:
 
-- `docker/dev.docker-compose.yml`
-- `docker/cdk-docker-compose.yml`
-- `deploy/docker-compose.yml`
-- `deploy/docker-compose.override.yml`
-- `docker_example/docker-compose.yml`
-- Multiple Dockerfiles under `docker/` and `docker/frontend/`
+- `docker-compose.qaulium.yml`
+- `src/backend/base/Dockerfile`
+- `src/frontend/Dockerfile`
+- `docker/qaulium-maintainer/Dockerfile`
 
 During transformation, one path should be treated as canonical for contributors, with alternatives clearly labeled as advanced or legacy.
 
@@ -40,27 +38,23 @@ During transformation, one path should be treated as canonical for contributors,
 
 ## 4. Recommended Canonical Local Path
 
-### Option A: Task-driven startup (when `make` is available)
+### Option A: Qaulium production compose stack
 
-1. `make init`
-2. `make backend`
-3. `make frontend`
+1. `docker compose -f docker-compose.qaulium.yml up --build`
 
-### Option B: Direct Docker Compose startup
+Detached mode:
 
-Use compose files directly from repository root when `make` is unavailable or inconsistent in local shell environments.
-
-Example pattern:
-
-1. `docker compose -f docker/dev.docker-compose.yml up --build`
-
-If your local policy requires detached mode:
-
-1. `docker compose -f docker/dev.docker-compose.yml up -d --build`
+1. `docker compose -f docker-compose.qaulium.yml up -d --build`
 
 Stop:
 
-1. `docker compose -f docker/dev.docker-compose.yml down`
+1. `docker compose -f docker-compose.qaulium.yml down`
+
+### Option B: Maintainer-only restart
+
+Rebuild and restart only the health maintainer container:
+
+1. `docker compose -f docker-compose.qaulium.yml up -d --build maintainer`
 
 ---
 
@@ -88,8 +82,9 @@ After any substantial runtime/configuration change, verify:
 1. containers build successfully
 2. backend health endpoint responds
 3. frontend can reach backend APIs
-4. startup logs present Qaulium identity
+4. startup logs present Qaulium AI identity
 5. legacy env fallback still works (during transition window)
+6. maintainer container reports healthy backend/frontend checks
 
 ---
 

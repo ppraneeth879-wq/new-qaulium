@@ -5,7 +5,7 @@ from typing import Literal
 
 from passlib.context import CryptContext
 from pydantic import Field, SecretStr, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
 
 from lfx.log.logger import logger
 from lfx.services.settings.constants import DEFAULT_SUPERUSER, DEFAULT_SUPERUSER_PASSWORD
@@ -16,6 +16,7 @@ from lfx.services.settings.utils import (
     write_public_key_to_file,
     write_secret_to_file,
 )
+from lfx.utils.env_alias import sync_prefixed_environment
 
 
 class JWTAlgorithm(str, Enum):
@@ -64,7 +65,7 @@ class AuthSettings(BaseSettings):
         description=(
             "Source for API key validation. "
             "'db' validates against database-stored API keys (default behavior). "
-            "'env' validates against the LANGFLOW_API_KEY environment variable."
+            "'env' validates against QAULIUM_API_KEY with LANGFLOW_API_KEY fallback."
         ),
     )
 
@@ -133,7 +134,19 @@ class AuthSettings(BaseSettings):
 
     pwd_context: CryptContext = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-    model_config = SettingsConfigDict(validate_assignment=True, extra="ignore", env_prefix="LANGFLOW_")
+    model_config = SettingsConfigDict(validate_assignment=True, extra="ignore", env_prefix="QAULIUM_")
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        sync_prefixed_environment()
+        return (init_settings, env_settings, dotenv_settings, file_secret_settings)
 
     def reset_credentials(self) -> None:
         # Preserve the configured username but scrub the password from memory to avoid plaintext exposure.

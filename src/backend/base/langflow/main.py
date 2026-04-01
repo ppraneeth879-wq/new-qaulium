@@ -22,6 +22,7 @@ from fastapi_pagination import add_pagination
 from filelock import FileLock
 from lfx.interface.utils import setup_llm_caching
 from lfx.log.logger import configure, logger
+from lfx.utils.env_alias import get_prefixed_env
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from pydantic import PydanticDeprecatedSince20
 from pydantic_core import PydanticSerializationError
@@ -142,7 +143,7 @@ def warn_about_future_cors_changes(settings):
     if using_defaults:
         logger.warning(
             "CORS: Using permissive defaults (all origins + credentials). "
-            "Set LANGFLOW_CORS_ORIGINS for production. Stricter defaults in v2.0."
+            "Set QAULIUM_CORS_ORIGINS (or LANGFLOW_CORS_ORIGINS) for production. Stricter defaults in v2.0."
         )
 
 
@@ -158,9 +159,9 @@ def get_lifespan(*, fix_migration=False, version=None):
 
         # Startup message
         if version:
-            await logger.adebug(f"Starting Langflow v{version}...")
+            await logger.adebug(f"Starting Qaulium AI v{version}...")
         else:
-            await logger.adebug("Starting Langflow...")
+            await logger.adebug("Starting Qaulium AI...")
 
         temp_dirs: list[TemporaryDirectory] = []
         sync_flows_from_fs_task = None
@@ -346,7 +347,7 @@ def get_lifespan(*, fix_migration=False, version=None):
             from langflow.__main__ import get_number_of_workers
             from langflow.cli.progress import create_langflow_shutdown_progress
 
-            log_level = os.getenv("LANGFLOW_LOG_LEVEL", "info").lower()
+            log_level = (get_prefixed_env("LOG_LEVEL", "info") or "info").lower()
             num_workers = get_number_of_workers(get_settings_service().settings.workers)
             shutdown_progress = create_langflow_shutdown_progress(
                 verbose=log_level == "debug", multiple_workers=num_workers > 1
@@ -407,7 +408,7 @@ def get_lifespan(*, fix_migration=False, version=None):
 
                 # Step 4: Finalizing Shutdown
                 with shutdown_progress.step(4):
-                    await logger.adebug("Langflow shutdown complete")
+                    await logger.adebug("Qaulium AI shutdown complete")
 
                 # Show completion summary and farewell
                 shutdown_progress.print_shutdown_summary()
@@ -433,7 +434,7 @@ def create_app():
     configure()
     lifespan = get_lifespan(version=__version__)
     app = FastAPI(
-        title="Langflow",
+        title="Qaulium AI",
         version=__version__,
         lifespan=lifespan,
     )
@@ -508,7 +509,7 @@ def create_app():
 
         return await call_next(request)
 
-    if prome_port_str := os.environ.get("LANGFLOW_PROMETHEUS_PORT"):
+    if prome_port_str := get_prefixed_env("PROMETHEUS_PORT"):
         # set here for create_app() entry point
         prome_port = int(prome_port_str)
         if prome_port > 0 or prome_port < MAX_PORT:

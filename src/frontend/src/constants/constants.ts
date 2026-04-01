@@ -947,8 +947,10 @@ export const POLLING_MESSAGES = {
 export const BUILD_POLLING_INTERVAL = 25;
 
 export const IS_AUTO_LOGIN =
-  !getEnvVar("LANGFLOW_AUTO_LOGIN") ||
-  String(getEnvVar("LANGFLOW_AUTO_LOGIN"))?.toLowerCase() !== "false";
+  !getEnvVar("QAULIUM_AUTO_LOGIN", getEnvVar("LANGFLOW_AUTO_LOGIN")) ||
+  String(
+    getEnvVar("QAULIUM_AUTO_LOGIN", getEnvVar("LANGFLOW_AUTO_LOGIN")),
+  )?.toLowerCase() !== "false";
 
 export const AUTO_LOGIN_RETRY_DELAY = 2000;
 export const AUTO_LOGIN_MAX_RETRY_DELAY = 60000;

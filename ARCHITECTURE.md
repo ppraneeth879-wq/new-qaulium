@@ -46,7 +46,8 @@ Observed logical layering:
 
 ### 2.4 Runtime and Packaging
 
-- Docker is already a strong runtime mechanism with several compose and Dockerfile options
+- Docker is the canonical runtime with `docker-compose.qaulium.yml` as the primary stack
+- Runtime includes backend, frontend, and a dedicated `qaulium-maintainer` health supervision container
 - Naming and metadata are still Langflow-oriented
 - Env contract is currently anchored to `LANGFLOW_*`
 

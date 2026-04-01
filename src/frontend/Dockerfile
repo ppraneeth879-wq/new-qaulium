@@ -1,16 +1,18 @@
-FROM node:20-alpine as frontend_build
-ARG BACKEND_URL
+FROM node:20-alpine AS frontend_build
+ARG BACKEND_URL=http://localhost:7860
 WORKDIR /app
 
-COPY ./package.json ./package-lock.json ./tsconfig.json ./vite.config.ts ./index.html ./tailwind.config.js ./postcss.config.js ./prettier.config.js /app/
-RUN npm install
-COPY ./src /app/src
-RUN npm run build
+COPY package.json package-lock.json ./
+RUN npm ci
 
-FROM nginx
+COPY . .
+
+# Build with QAULIUM-first config while preserving legacy key compatibility.
+RUN QAULIUM_BACKEND_URL=${BACKEND_URL} BACKEND_URL=${BACKEND_URL} npm run build
+
+FROM nginx:alpine
 COPY --from=frontend_build /app/build/ /usr/share/nginx/html
-COPY /nginx.conf /etc/nginx/conf.d/default.conf
-COPY start-nginx.sh /start-nginx.sh
-RUN chmod +x /start-nginx.sh
-ENV BACKEND_URL=$BACKEND_URL
-CMD ["/start-nginx.sh"]
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

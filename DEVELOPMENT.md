@@ -1,6 +1,8 @@
 # Setting up a Development Environment
 
-This document details how to set up a local development environment that will allow you to contribute changes to the project!
+This document details how to set up a local development environment that will allow you to contribute changes to the project.
+
+Qaulium AI is currently built from a Langflow-derived codebase. During migration, some repository paths and CLI commands still use legacy `langflow` naming for compatibility.
 
 ## Base Requirements
 
@@ -9,9 +11,9 @@ This document details how to set up a local development environment that will al
 
 ## Set up Git Repository Fork
 
-You will push changes to a fork of the Langflow repository, and from there create a Pull Request into the project repository.
+You will push changes to a fork of the Qaulium AI base repository, and from there create a Pull Request into the project repository.
 
-Fork the [Langflow GitHub repository](https://github.com/langflow-ai/langflow/fork), and follow the instructions to create a new fork.
+Fork the [Qaulium AI base repository (Langflow upstream)](https://github.com/langflow-ai/langflow/fork), and follow the instructions to create a new fork.
 
 On your new fork, click the "<> Code" button to get a URL to [clone](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) using your preferred method, and clone the repository; for example using `https`:
 
@@ -68,16 +70,16 @@ make init
 This sets up the development environment by installing backend and frontend dependencies and installing pre-commit hooks. It runs `make install_backend`, `make install_frontend`, and `uvx pre-commit install`.
 
 > [!TIP]
-> If you want to quickly run Langflow from source without setting up the full development environment, you can use `make run_cli` instead. This command installs dependencies, builds the frontend, and starts the application in one step.
+> If you want to quickly run Qaulium AI from source without setting up the full development environment, you can use `make run_cli` instead. This command installs dependencies, builds the frontend, and starts the application in one step.
 
-After running `make init`, you have two options for running Langflow:
+After running `make init`, you have two options for running Qaulium AI:
 
 - Use `make run_cli` to build and run the application immediately.
-- Continue to the next section to run Langflow in Development mode.
+- Continue to the next section to run Qaulium AI in Development mode.
 
 ### Troubleshooting frontend build issues
 
-If you encounter frontend build problems or are upgrading from an older version of Langflow, run `make run_clic` once.
+If you encounter frontend build problems or are upgrading from an older version of Qaulium AI, run `make run_clic` once.
 
 ```bash
 make run_clic
@@ -103,7 +105,7 @@ uv sync
 uv run pre-commit install
 ```
 
-## Run Langflow in Development mode
+## Run Qaulium AI in Development mode
 
 With the above validation, you can now run the backend (FastAPI) and frontend (Node) services in a way that will "hot-reload" your changes. In this mode, the FastAPI server requires a Node.js server to serve the frontend pages rather than serving them directly.
 
@@ -123,7 +125,7 @@ make backend
 ```
 
 > [!TIP]
-> **Component Development Mode**: By default, Langflow uses a prebuilt component index for fast startup (~10ms). If you're actively developing or modifying components, enable dynamic component loading with `LFX_DEV`:
+> **Component Development Mode**: By default, Qaulium AI uses a prebuilt component index for fast startup (~10ms). If you're actively developing or modifying components, enable dynamic component loading with `LFX_DEV`:
 >
 > ```bash
 > # Load all components dynamically
@@ -148,7 +150,7 @@ INFO:     Will watch for changes in these directories: ['/home/phil/git/langflow
 INFO:     Loading environment from '.env'
 INFO:     Uvicorn running on http://0.0.0.0:7860 (Press CTRL+C to quit)
 INFO:     Started reloader process [22330] using WatchFiles
-Starting Langflow ...
+Starting Qaulium AI ...
 ```
 
 At which point you can check http://localhost:7860/health in a browser; when the backend service is ready it will return a document like:
@@ -175,7 +177,7 @@ You will get output similar to:
   ➜  press h + enter to show help
 ```
 
-At this point, you can navigate to http://localhost:3000/ in a browser and access the Langflow User Interface.
+At this point, you can navigate to http://localhost:3000/ in a browser and access the Qaulium AI User Interface.
 
 ### Build and display documentation
 
@@ -249,7 +251,7 @@ When you are ready to commit, and before you commit, you should consider the fol
 
 Once these changes are ready, it is helpful to rebase your changes on top of `upstream`'s `main` branch, to ensure you have the latest code version! Of course if you have had to merge changes into your component you may want to re-lint/format/unit_test.
 
-As a final validation, stop the backend and frontend services and run `make init`; this will do a clean build and the UI should be available in port `7860` (as it has invoked `langflow run`). Open a **new** browser tab to this service and do a final check of your changes by adding your new/modified component onto the canvas from the Components list.
+As a final validation, stop the backend and frontend services and run `make init`; this will do a clean build and the UI should be available on port `7860` (startup is currently wired through the compatibility `langflow run` command). Open a **new** browser tab to this service and do a final check of your changes by adding your new/modified component onto the canvas from the Components list.
 
 ## Committing, Pushing, and Pull Requests
 
