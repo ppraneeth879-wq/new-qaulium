@@ -12,6 +12,7 @@ RUN apt-get update \
 
 COPY src/lfx /app/src/lfx
 COPY src/backend/base /app/src/backend/base
+COPY src/frontend/build /app/src/backend/base/langflow/frontend
 
 RUN python -m pip install --upgrade pip setuptools wheel \
     ; python -m pip install /app/src/lfx \
@@ -21,9 +22,9 @@ RUN mkdir -p /app/data
 
 ENV QAULIUM_CONFIG_DIR=/app/data
 ENV QAULIUM_AUTO_LOGIN=true
-ENV QAULIUM_BACKEND_ONLY=true
+ENV QAULIUM_BACKEND_ONLY=false
 ENV QAULIUM_LOG_LEVEL=info
 
 EXPOSE 7860
 
-CMD ["uvicorn", "--factory", "langflow.main:create_app", "--host", "0.0.0.0", "--port", "7860", "--loop", "asyncio", "--log-level", "info"]
+CMD ["uvicorn", "--factory", "langflow.main:setup_app", "--host", "0.0.0.0", "--port", "7860", "--loop", "asyncio", "--log-level", "info"]

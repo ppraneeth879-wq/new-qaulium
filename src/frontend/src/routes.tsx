@@ -8,6 +8,8 @@ import {
 import { ProtectedAdminRoute } from "./components/authorization/authAdminGuard";
 import { ProtectedRoute } from "./components/authorization/authGuard";
 import { ProtectedLoginRoute } from "./components/authorization/authLoginGuard";
+
+const ComposerPage = lazy(() => import("./qaulium/components/composer/ComposerPage"));
 import { AuthSettingsGuard } from "./components/authorization/authSettingsGuard";
 import ContextWrapper from "./contexts";
 import CustomDashboardWrapperPage from "./customization/components/custom-DashboardWrapperPage";
@@ -60,6 +62,7 @@ const router = createBrowserRouter(
         }
       />
     </Route>,
+
     <Route
       path={ENABLE_CUSTOM_PARAM ? "/:customParam?" : "/"}
       element={
@@ -137,6 +140,10 @@ const router = createBrowserRouter(
                       element={<HomePage key="mcp" type="mcp" />}
                     />
                   </Route>
+                  <Route
+                    path="composer/"
+                    element={<ComposerPage />}
+                  />
                 </Route>
                 <Route path="settings" element={<SettingsPage />}>
                   <Route

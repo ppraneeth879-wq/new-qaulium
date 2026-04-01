@@ -15,12 +15,12 @@ import { useFolderStore } from "@/stores/foldersStore";
 import { formatNumber } from "@/utils/utils";
 import useFileDrop from "../hooks/use-on-file-drop";
 
-const EMPTY_PAGE_TITLE = "Welcome to Langflow";
-const EMPTY_PAGE_DESCRIPTION = "Your new favorite way to ship Agents";
+const EMPTY_PAGE_TITLE = "Welcome to Qaulium AI";
+const EMPTY_PAGE_DESCRIPTION = "The quantum computing platform for researchers and engineers";
 const EMPTY_PAGE_GITHUB_DESCRIPTION =
-  "Follow development, star the repo, and shape the future.";
+  "Follow development, star the repo, and shape the quantum future.";
 const EMPTY_PAGE_DISCORD_DESCRIPTION =
-  "Join builders, ask questions, and show off your agents";
+  "Join researchers, ask questions, and share your quantum work";
 const EMPTY_PAGE_DRAG_AND_DROP_TEXT =
   "Already have a flow? Drag and drop to upload.";
 const EMPTY_PAGE_FOLDER_DESCRIPTION = "Empty folder";
@@ -70,7 +70,7 @@ export const EmptyPageCommunity = ({
               <div className="z-50 dark:hidden">
                 <img
                   src={logoLightPng}
-                  alt="Langflow Logo Light"
+                  alt="Qaulium AI Logo Light"
                   data-testid="empty_page_logo_light"
                   className="relative top-8 h-40 pointer-events-none select-none"
                 />
@@ -78,7 +78,7 @@ export const EmptyPageCommunity = ({
               <div className="z-50 hidden dark:block">
                 <img
                   src={logoDarkPng}
-                  alt="Langflow Logo Dark"
+                  alt="Qaulium AI Logo Dark"
                   data-testid="empty_page_logo_dark"
                   className="relative top-8 h-40 pointer-events-none select-none"
                 />

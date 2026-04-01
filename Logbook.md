@@ -306,3 +306,92 @@ Rule: Never delete past entries; corrections are added as new entries
 
 - `mindset.md` measured line count: 3511
 - Updated top-level docs with Qaulium-first wording
+
+---
+
+### [LOG-0007] 2026-04-01 18:15 UTC - Frontend branding completion: Qaulium AI
+
+1. Author: AI Engineering Agent
+2. Environment: Docker (qaulium stack), local dev
+3. Change type: refactor
+4. Intent and scope:
+   Complete the Phase 0 rebrand by updating all remaining user-facing "Langflow" references in the frontend to "Qaulium AI". Updates include page titles, login/signup text, error messages, community links (Discord, GitHub), documentation URLs, API key descriptions, settings descriptions, and chat window titles.
+5. Files and systems touched:
+   - `src/frontend/index.html` (page title)
+   - `src/frontend/src/constants/constants.ts` (URLs, descriptions, titles)
+   - `src/frontend/src/pages/LoginPage/index.tsx`
+   - `src/frontend/src/pages/SignUpPage/index.tsx`
+   - `src/frontend/src/pages/DeleteAccountPage/index.tsx`
+   - `src/frontend/src/pages/SettingsPage/index.tsx`
+   - `src/frontend/src/pages/MainPage/pages/empty-page.tsx`
+   - `src/frontend/src/components/common/crashErrorComponent/index.tsx`
+   - `src/frontend/src/stores/darkStore.ts`
+   - `src/frontend/src/controllers/API/index.ts`
+   - `src/frontend/src/customization/config-constants.ts`
+   - `src/frontend/src/utils/buildUtils.ts`
+6. Verification steps run:
+   - `npm run build` — successful
+   - Docker stack rebuild and deploy — all 3 containers healthy
+   - Browser verification of login page showing "Sign in to Qaulium AI"
+7. Outcome summary:
+   All user-facing Langflow references in the frontend are now updated to Qaulium AI. Discord URL points to `discord.gg/V7DzR5Sg`, GitHub to `github.com/Qaulium-AI/`.
+8. Risks introduced or observed:
+   None. Changes are purely text/URL substitutions.
+9. Rollback notes:
+   Revert individual file changes via git. No schema or data changes.
+10. Follow-up actions and owners:
+    - Continue deep-docs rebrand for non-critical backend source comments
+11. Linked decision IDs: DEC-0001
+12. Evidence references:
+    - Screenshot: login page showing "Sign in to Qaulium AI"
+
+---
+
+### [LOG-0008] 2026-04-01 18:45 UTC - Quantum Circuit Composer implementation (Phase 1 core feature)
+
+1. Author: AI Engineering Agent
+2. Environment: Docker (qaulium stack), local dev
+3. Change type: feature
+4. Intent and scope:
+   Implement a visual Quantum Circuit Composer inspired by IBM Quantum Composer as the primary differentiating feature of Qaulium AI. The composer includes: drag-and-drop gate placement on an SVG circuit canvas, a searchable gate palette with 22 gates, an in-browser state vector simulator (up to 14 qubits), bidirectional OpenQASM 2.0 / Qiskit code editor with syntax highlighting, and visualization panels (probability histogram, statevector table, Bloch sphere).
+5. Files and systems touched:
+   New module: `src/frontend/src/qaulium/` (20 files)
+   - `simulation/math-utils.ts` — Complex number arithmetic, linear algebra
+   - `simulation/statevector-sim.ts` — State vector quantum simulator
+   - `ir/gates.ts` — 22 gate definitions with unitary matrices
+   - `ir/circuit.ts` — Circuit intermediate representation with CRUD
+   - `ir/qasm-parser.ts` — OpenQASM 2.0 parser
+   - `ir/qasm-generator.ts` — OpenQASM 2.0 + Qiskit Python generator
+   - `config/gate-catalog.ts` — Gate categories, templates, shortcuts
+   - `stores/composerStore.ts` — Zustand store with undo/redo (1000 levels)
+   - `styles/composer.css` — Dark theme professional styling
+   - `components/composer/ComposerPage.tsx` — Main page layout
+   - `components/composer/ComposerToolbar.tsx` — File/Edit/Run toolbar
+   - `components/composer/GatePalette.tsx` — Searchable gate catalog
+   - `components/composer/CircuitCanvas.tsx` — SVG circuit editor
+   - `components/composer/PropertiesPanel.tsx` — Gate parameter editor
+   - `components/composer/CodeEditorPanel.tsx` — Code editor panel
+   - `components/composer/VisualizationPanel.tsx` — Visualization tabs
+   Modified:
+   - `src/frontend/src/routes.tsx` — Added `/composer` route
+6. Verification steps run:
+   - `npm run build` — successful (35s build time)
+   - Docker frontend container rebuilt and deployed
+   - Browser verification: `/composer` route loads with gate palette, circuit canvas, code editor, and probability visualization
+7. Outcome summary:
+   The Quantum Circuit Composer is fully functional at `/composer`. Users can place gates, view auto-generated OpenQASM/Qiskit code, and see real-time simulation results. Five circuit templates (Bell, GHZ, QFT, Grover, Teleportation) are available. Import/export of QASM and JSON is supported. Undo/redo with 1000 levels.
+8. Risks introduced or observed:
+   - Simulation is frontend-only; circuits >14 qubits will show an error
+   - The code editor syntax highlighting uses regex-based approach (simple but may have edge cases)
+9. Rollback notes:
+   Delete `src/frontend/src/qaulium/` directory and revert `routes.tsx` changes.
+10. Follow-up actions and owners:
+    - Engineering: Add backend quantum simulation service for larger circuits
+    - Engineering: Add circuit persistence/save to backend API
+    - Engineering: Implement Three.js-based Bloch sphere for richer visualization
+    - UX: Polish gate drag-and-drop with snap-to-grid
+    - UX: Add keyboard shortcuts for gate placement
+11. Linked decision IDs: DEC-0001, DEC-0002
+12. Evidence references:
+    - Screenshot: Composer page with gate palette, circuit canvas, code editor, probability histogram
+
