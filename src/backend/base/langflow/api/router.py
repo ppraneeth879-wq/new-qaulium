@@ -4,12 +4,14 @@ from fastapi import APIRouter
 from langflow.api.v1 import (
     api_key_router,
     chat_router,
+    cloud_router,
     deployment_router,
     endpoints_router,
     files_router,
     flow_version_router,
     flows_router,
     folders_router,
+    hub_router,
     knowledge_bases_router,
     login_router,
     mcp_projects_router,
@@ -54,6 +56,8 @@ router_v1.include_router(files_router)
 router_v1.include_router(monitor_router)
 router_v1.include_router(traces_router)
 router_v1.include_router(folders_router)
+router_v1.include_router(hub_router)
+router_v1.include_router(cloud_router)
 router_v1.include_router(projects_router)
 router_v1.include_router(starter_projects_router)
 router_v1.include_router(knowledge_bases_router)

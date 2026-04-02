@@ -76,6 +76,14 @@ export default function TemplatesModal({
         { title: "Agents", icon: "Bot", id: "agents" },
       ],
     },
+    {
+      title: "Qaulium SDK",
+      items: [
+        { title: "Lab Notebook", icon: "BookOpen", id: "notebook" },
+        { title: "Qaulium Cloud", icon: "Cloud", id: "cloud" },
+        { title: "Qaulium Hub", icon: "Orbit", id: "hub" },
+      ],
+    },
   ];
 
   return (

@@ -5,7 +5,9 @@ from langflow.api.v1.endpoints import router as endpoints_router
 from langflow.api.v1.files import router as files_router
 from langflow.api.v1.flow_version import router as flow_version_router
 from langflow.api.v1.flows import router as flows_router
+from langflow.api.v1.cloud import router as cloud_router
 from langflow.api.v1.folders import router as folders_router
+from langflow.api.v1.hub import router as hub_router
 from langflow.api.v1.knowledge_bases import router as knowledge_bases_router
 from langflow.api.v1.login import router as login_router
 from langflow.api.v1.mcp import router as mcp_router
@@ -26,12 +28,14 @@ from langflow.api.v1.voice_mode import router as voice_mode_router
 __all__ = [
     "api_key_router",
     "chat_router",
+    "cloud_router",
     "deployment_router",
     "endpoints_router",
     "files_router",
     "flow_version_router",
     "flows_router",
     "folders_router",
+    "hub_router",
     "knowledge_bases_router",
     "login_router",
     "mcp_projects_router",

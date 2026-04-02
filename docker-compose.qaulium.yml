@@ -1,8 +1,8 @@
 name: qaulium
 
 services:
-  backend:
-    container_name: qaulium-backend
+  frontend:
+    container_name: qaulium-frontend
     build:
       context: .
       dockerfile: src/backend/base/Dockerfile
@@ -24,15 +24,15 @@ services:
       start_period: 40s
     restart: unless-stopped
 
-  frontend:
-    container_name: qaulium-frontend
+  admin-portal:
+    container_name: qaulium-admin-portal
     build:
       context: ./src/frontend
       dockerfile: Dockerfile
       args:
-        BACKEND_URL: http://backend:7860
+        BACKEND_URL: http://frontend:7860
     depends_on:
-      backend:
+      frontend:
         condition: service_healthy
     ports:
       - "3000:80"
@@ -50,13 +50,13 @@ services:
       context: .
       dockerfile: docker/qaulium-maintainer/Dockerfile
     depends_on:
-      backend:
-        condition: service_healthy
       frontend:
+        condition: service_healthy
+      admin-portal:
         condition: service_started
     environment:
-      QAULIUM_BACKEND_HEALTH_URL: http://backend:7860/health
-      QAULIUM_FRONTEND_HEALTH_URL: http://frontend/
+      QAULIUM_BACKEND_HEALTH_URL: http://frontend:7860/health
+      QAULIUM_FRONTEND_HEALTH_URL: http://admin-portal/
       QAULIUM_CHECK_INTERVAL_SECONDS: "30"
       QAULIUM_CHECK_TIMEOUT_SECONDS: "5"
     restart: unless-stopped

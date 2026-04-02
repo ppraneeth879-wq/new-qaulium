@@ -7,7 +7,7 @@ ENV PIP_NO_CACHE_DIR=1
 WORKDIR /app
 
 RUN apt-get update \
-    ; apt-get install -y --no-install-recommends build-essential curl \
+    ; apt-get install -y --no-install-recommends build-essential curl git \
     ; rm -rf /var/lib/apt/lists/*
 
 COPY src/lfx /app/src/lfx

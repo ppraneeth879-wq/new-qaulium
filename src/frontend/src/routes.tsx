@@ -8,12 +8,14 @@ import {
 import { ProtectedAdminRoute } from "./components/authorization/authAdminGuard";
 import { ProtectedRoute } from "./components/authorization/authGuard";
 import { ProtectedLoginRoute } from "./components/authorization/authLoginGuard";
-
-const ComposerPage = lazy(() => import("./qaulium/components/composer/ComposerPage"));
 import { AuthSettingsGuard } from "./components/authorization/authSettingsGuard";
 import ContextWrapper from "./contexts";
 import CustomDashboardWrapperPage from "./customization/components/custom-DashboardWrapperPage";
+import CustomEmptyPageCommunity from "./customization/components/custom-empty-page";
 import { CustomNavigate } from "./customization/components/custom-navigate";
+const HubPage = lazy(() => import("./qaulium/components/hub/HubPage"));
+const NotebookPage = lazy(() => import("./qaulium/components/notebook/NotebookPage"));
+const CloudPage = lazy(() => import("./qaulium/components/cloud/CloudPage"));
 import { BASENAME } from "./customization/config-constants";
 import {
   ENABLE_CUSTOM_PARAM,
@@ -141,8 +143,16 @@ const router = createBrowserRouter(
                     />
                   </Route>
                   <Route
-                    path="composer/"
-                    element={<ComposerPage />}
+                    path="notebook/"
+                    element={<NotebookPage />}
+                  />
+                  <Route
+                    path="cloud/"
+                    element={<CloudPage />}
+                  />
+                  <Route
+                    path="hub/"
+                    element={<HubPage />}
                   />
                 </Route>
                 <Route path="settings" element={<SettingsPage />}>

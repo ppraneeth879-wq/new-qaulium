@@ -493,7 +493,10 @@ const SideBarFoldersButtonsComponent = ({
       </SidebarContent>
       {ENABLE_FILE_MANAGEMENT && (
         <SidebarFooter className="border-t">
-          <div className="grid w-full items-center gap-2 p-2">
+          <div className="grid w-full items-center gap-2 p-2 relative">
+            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 pt-2 pb-1">
+              Qaulium SDK
+            </div>
             {/* TODO: Remove this on cleanup */}
             {ENABLE_DATASTAX_LANGFLOW && <CustomStoreButton />}{" "}
             {ENABLE_KNOWLEDGE_BASES && (
@@ -507,13 +510,31 @@ const SideBarFoldersButtonsComponent = ({
               </SidebarMenuButton>
             )}
             <SidebarMenuButton
-              onClick={() => _navigate("/composer")}
+              onClick={() => _navigate("/notebook")}
               size="md"
               className="text-sm"
-              isActive={pathname.includes("composer")}
+              isActive={pathname.includes("notebook")}
             >
-              <ForwardedIconComponent name="Atom" className="h-4 w-4" />
-              Composer
+              <ForwardedIconComponent name="BookOpen" className="h-4 w-4" />
+              Lab Notebook
+            </SidebarMenuButton>
+            <SidebarMenuButton
+              onClick={() => _navigate("/cloud")}
+              size="md"
+              className="text-sm"
+              isActive={pathname.includes("cloud")}
+            >
+              <ForwardedIconComponent name="Cloud" className="h-4 w-4" />
+              Qaulium Cloud
+            </SidebarMenuButton>
+            <SidebarMenuButton
+              onClick={() => _navigate("/hub")}
+              size="md"
+              className="text-sm"
+              isActive={pathname.includes("hub")}
+            >
+              <ForwardedIconComponent name="Orbit" className="h-4 w-4" />
+              Qaulium Hub
             </SidebarMenuButton>
             <SidebarMenuButton
               onClick={handleFilesNavigation}
