@@ -13,6 +13,7 @@ import ContextWrapper from "./contexts";
 import CustomDashboardWrapperPage from "./customization/components/custom-DashboardWrapperPage";
 import CustomEmptyPageCommunity from "./customization/components/custom-empty-page";
 import { CustomNavigate } from "./customization/components/custom-navigate";
+const ComposerPage = lazy(() => import("./qaulium/components/composer/ComposerPage"));
 const HubPage = lazy(() => import("./qaulium/components/hub/HubPage"));
 const NotebookPage = lazy(() => import("./qaulium/components/notebook/NotebookPage"));
 const CloudPage = lazy(() => import("./qaulium/components/cloud/CloudPage"));
@@ -145,6 +146,10 @@ const router = createBrowserRouter(
                   <Route
                     path="notebook/"
                     element={<NotebookPage />}
+                  />
+                  <Route
+                    path="composer/"
+                    element={<ComposerPage />}
                   />
                   <Route
                     path="cloud/"

@@ -3,9 +3,12 @@
  * Tabbed panel for measurement probabilities, statevector, and Bloch sphere.
  */
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useComposerStore } from "../../stores/composerStore";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls, Text } from "@react-three/drei";
+import * as THREE from "three";
 import {
   abs2,
   phase as complexPhase,
@@ -249,7 +252,7 @@ function StatevectorView({
   );
 }
 
-// ===== Bloch Sphere =====
+// ===== Bloch Sphere (WebGL / Three.js) =====
 function BlochSphereView({
   stateVector,
   numQubits,
@@ -257,27 +260,27 @@ function BlochSphereView({
   stateVector: { re: number; im: number }[];
   numQubits: number;
 }) {
-  // Bloch sphere only meaningful for single qubit
   if (numQubits > 1) {
-    // Show partial trace note
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4">
-        <SingleQubitBloch alpha={stateVector[0]} beta={stateVector[1]} qubitLabel="q0 (first 2 amplitudes)" />
-        <div className="text-[11px] text-muted-foreground max-w-xs text-center">
-          Showing Bloch sphere for the first qubit (approximate for entangled states)
+        <div className="flex-1 w-full relative min-h-[300px]">
+          <SingleQubitBlochWebGL alpha={stateVector[0]} beta={stateVector[1]} qubitLabel="q0 (first 2 amplitudes)" />
+        </div>
+        <div className="text-[11px] text-muted-foreground max-w-xs text-center border-t border-border pt-2 pb-2">
+          Showing 3D Bloch sphere for the first qubit (approximate for entangled states)
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center justify-center h-full">
-      <SingleQubitBloch alpha={stateVector[0]} beta={stateVector[1]} qubitLabel="q0" />
+    <div className="flex-1 w-full h-full relative min-h-[300px]">
+      <SingleQubitBlochWebGL alpha={stateVector[0]} beta={stateVector[1]} qubitLabel="q0" />
     </div>
   );
 }
 
-function SingleQubitBloch({
+function SingleQubitBlochWebGL({
   alpha,
   beta,
   qubitLabel,
@@ -286,96 +289,73 @@ function SingleQubitBloch({
   beta: { re: number; im: number };
   qubitLabel: string;
 }) {
-  // Compute Bloch vector from |ψ⟩ = α|0⟩ + β|1⟩
-  const size = 180;
-  const cx = size / 2;
-  const cy = size / 2;
-  const r = size / 2 - 20;
-
-  // Bloch sphere coordinates
   const theta = 2 * Math.acos(Math.sqrt(abs2(alpha)));
   const phi = complexPhase(beta) - complexPhase(alpha);
 
-  const bx = Math.sin(theta) * Math.cos(phi);
-  const by = Math.sin(theta) * Math.sin(phi);
-  const bz = Math.cos(theta);
+  // Convert Bloch coordinates to X, Y, Z (Note: Y is UP in Three.js, so we map Z -> Y, X -> X, Y -> Z)
+  const px = Math.sin(theta) * Math.cos(phi);
+  const pz = Math.sin(theta) * Math.sin(phi);
+  const py = Math.cos(theta); // Z in Bloch mapping to Y in WebGL
 
-  // Project 3D to 2D (simple orthographic)
-  const projX = cx + bx * r * 0.85;
-  const projY = cy - bz * r * 0.85 + by * r * 0.2;
+  const arrowDir = useMemo(() => new THREE.Vector3(px, py, pz).normalize(), [px, py, pz]);
 
   return (
-    <svg width={size} height={size + 24}>
-      {/* Background circle */}
-      <circle cx={cx} cy={cy} r={r} className="fill-muted/20 stroke-border stroke-[1.5px]" />
+    <Canvas camera={{ position: [2.5, 1.5, 2.5], fov: 50 }}>
+      {/* Lighting */}
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[10, 10, 5]} intensity={1} />
+      <directionalLight position={[-10, -10, -5]} intensity={0.5} />
 
-      {/* Equator ellipse */}
-      <ellipse
-        cx={cx}
-        cy={cy}
-        rx={r}
-        ry={r * 0.3}
-        className="fill-none stroke-border/50 stroke-1"
-        strokeDasharray="4 4"
-      />
+      {/* Interactive Controls */}
+      <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
 
-      {/* Z-axis */}
-      <line
-        x1={cx}
-        y1={cy - r - 5}
-        x2={cx}
-        y2={cy + r + 5}
-        className="stroke-muted-foreground/30 stroke-1"
-      />
-      {/* X-axis */}
-      <line
-        x1={cx - r - 5}
-        y1={cy}
-        x2={cx + r + 5}
-        y2={cy}
-        className="stroke-muted-foreground/30 stroke-1"
-      />
+      {/* Axis Lines */}
+      {/* X Axis */}
+      <line>
+        <bufferGeometry attach="geometry" {...new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-1.2, 0, 0), new THREE.Vector3(1.2, 0, 0)]) as any} />
+        <lineBasicMaterial attach="material" color="#64748b" opacity={0.5} transparent />
+      </line>
+      <Text position={[1.4, 0, 0]} fontSize={0.15} color="#94a3b8">+X</Text>
+      
+      {/* Y Axis (which represents Qubit Z) */}
+      <line>
+        <bufferGeometry attach="geometry" {...new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -1.2, 0), new THREE.Vector3(0, 1.2, 0)]) as any} />
+        <lineBasicMaterial attach="material" color="#64748b" opacity={0.5} transparent />
+      </line>
+      <Text position={[0, 1.35, 0]} fontSize={0.15} color="#fff">|0⟩</Text>
+      <Text position={[0, -1.35, 0]} fontSize={0.15} color="#fff">|1⟩</Text>
+      
+      {/* Z Axis (which represents Qubit Y) */}
+      <line>
+        <bufferGeometry attach="geometry" {...new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -1.2), new THREE.Vector3(0, 0, 1.2)]) as any} />
+        <lineBasicMaterial attach="material" color="#64748b" opacity={0.5} transparent />
+      </line>
+      <Text position={[0, 0, 1.4]} fontSize={0.15} color="#94a3b8">+Y</Text>
 
-      {/* Axis labels */}
-      <text x={cx} y={cy - r - 8} className="fill-muted-foreground text-[10px] font-medium" textAnchor="middle">
-        |0⟩
-      </text>
-      <text x={cx} y={cy + r + 16} className="fill-muted-foreground text-[10px] font-medium" textAnchor="middle">
-        |1⟩
-      </text>
-      <text x={cx + r + 8} y={cy + 4} className="fill-muted-foreground text-[10px] font-medium" textAnchor="start">
-        +X
-      </text>
+      {/* The Sphere Wireframe */}
+      <mesh>
+        <sphereGeometry args={[1, 32, 16]} />
+        <meshBasicMaterial color="#334155" wireframe opacity={0.15} transparent side={THREE.DoubleSide} />
+      </mesh>
+      
+      <mesh>
+        <sphereGeometry args={[1, 32, 16]} />
+        <meshPhysicalMaterial color="#0f172a" transparent opacity={0.3} metalness={0.9} roughness={0.1} />
+      </mesh>
 
-      {/* State vector arrow */}
-      <line
-        x1={cx}
-        y1={cy}
-        x2={projX}
-        y2={projY}
-        className="stroke-primary stroke-[2px]"
-      />
+      {/* Equator */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.99, 1.01, 64]} />
+        <meshBasicMaterial color="#475569" opacity={0.5} transparent side={THREE.DoubleSide} />
+      </mesh>
 
-      {/* State point */}
-      <circle
-        cx={projX}
-        cy={projY}
-        r={5}
-        className="fill-primary stroke-background stroke-[1.5px]"
-      />
+      {/* Vector Arrow */}
+      <arrowHelper args={[arrowDir, new THREE.Vector3(0, 0, 0), 1, 0xef4444, 0.2, 0.1]} />
 
-      {/* Origin dot */}
-      <circle cx={cx} cy={cy} r={2} className="fill-muted-foreground" />
-
-      {/* Qubit label */}
-      <text
-        x={cx}
-        y={size + 18}
-        textAnchor="middle"
-        className="fill-muted-foreground text-[11px] font-medium"
-      >
+      {/* Qubit Label Floating */}
+      <Text position={[1.5, 1.5, 0]} fontSize={0.12} color="#fbbf24">
         {qubitLabel}
-      </text>
-    </svg>
+      </Text>
+    </Canvas>
   );
 }

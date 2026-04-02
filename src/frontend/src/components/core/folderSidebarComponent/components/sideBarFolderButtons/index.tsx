@@ -519,6 +519,15 @@ const SideBarFoldersButtonsComponent = ({
               Lab Notebook
             </SidebarMenuButton>
             <SidebarMenuButton
+              onClick={() => _navigate("/composer")}
+              size="md"
+              className="text-sm"
+              isActive={pathname.includes("composer")}
+            >
+              <ForwardedIconComponent name="Code" className="h-4 w-4" />
+              Composer IDE
+            </SidebarMenuButton>
+            <SidebarMenuButton
               onClick={() => _navigate("/cloud")}
               size="md"
               className="text-sm"

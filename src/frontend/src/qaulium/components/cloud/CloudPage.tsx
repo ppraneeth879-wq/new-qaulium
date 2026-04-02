@@ -98,7 +98,7 @@ export default function CloudPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 overflow-hidden">
         {/* Left Col: Submission form & Backends */}
-        <div className="flex flex-col gap-6 md:col-span-1 border border-border rounded-lg bg-card p-4 overflow-y-auto custom-scroll">
+        <div className="flex flex-col gap-6 md:col-span-1 border border-border/50 rounded-lg bg-card/60 backdrop-blur-md p-4 overflow-y-auto custom-scroll shadow-sm transition-all hover:shadow-md">
            
            <div>
              <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
@@ -171,10 +171,10 @@ export default function CloudPage() {
         </div>
 
         {/* Right Col: Jobs List */}
-        <div className="flex flex-col border border-border rounded-lg bg-card md:col-span-2 overflow-hidden">
-          <div className="bg-muted px-4 py-3 border-b border-border font-semibold flex items-center justify-between">
-             <span>Recent Jobs</span>
-             <ForwardedIconComponent name="Activity" className="h-4 w-4 text-muted-foreground" />
+        <div className="flex flex-col border border-border/50 rounded-lg bg-card/60 backdrop-blur-md md:col-span-2 overflow-hidden shadow-sm transition-all hover:shadow-md">
+          <div className="bg-muted/40 backdrop-blur-sm px-4 py-3 border-b border-border/50 font-semibold flex items-center justify-between">
+             <span className="drop-shadow-sm">Recent Jobs</span>
+             <ForwardedIconComponent name="Activity" className="h-4 w-4 text-primary drop-shadow-sm" />
           </div>
           <div className="flex-1 overflow-auto p-4 custom-scroll relative">
             {isJobsLoading ? (
@@ -187,8 +187,8 @@ export default function CloudPage() {
             ) : (
                <div className="flex flex-col gap-4">
                   {jobsData.jobs.map(job => (
-                    <div key={job.id} className="border border-border rounded-md bg-background overflow-hidden">
-                       <div className="p-4 flex items-start justify-between border-b border-border/50 bg-muted/20">
+                    <div key={job.id} className="border border-border/50 rounded-md bg-background/50 backdrop-blur-md overflow-hidden shadow-sm hover:border-primary/50 transition-all">
+                       <div className="p-4 flex items-start justify-between border-b border-border/30 bg-muted/20">
                           <div>
                             <div className="flex items-center gap-3 mb-1">
                                <h3 className="font-bold">{job.description}</h3>

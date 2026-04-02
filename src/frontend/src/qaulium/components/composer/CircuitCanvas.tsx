@@ -231,15 +231,14 @@ export default function CircuitCanvas() {
           onMouseEnter={() => hoverOperation(op.id)}
           onMouseLeave={() => hoverOperation(null)}
         >
-          <rect
-            x={x - GATE_WIDTH / 2}
-            y={y - GATE_HEIGHT / 2}
-            width={GATE_WIDTH}
-            height={GATE_HEIGHT}
-            className="gate-rect"
-            fill="#1e293b"
-            stroke={gate.color}
-          />
+            <rect
+              x={x - GATE_WIDTH / 2}
+              y={y - GATE_HEIGHT / 2}
+              width={GATE_WIDTH}
+              height={GATE_HEIGHT}
+              className="gate-rect fill-card"
+              stroke={gate.color}
+            />
           {/* Measurement arc */}
           <path
             d={`M${x - 10},${y + 4} A12,12 0 0,1 ${x + 10},${y + 4}`}
@@ -296,7 +295,7 @@ export default function CircuitCanvas() {
 
   return (
     <div
-      className="flex-1 overflow-auto rounded-md border border-border bg-muted/20 shadow-inner custom-scroll"
+      className="flex-1 overflow-auto rounded-md border border-border bg-background shadow-inner custom-scroll"
       onDragOver={handleDragOver}
       onDrop={handleDrop}
     >

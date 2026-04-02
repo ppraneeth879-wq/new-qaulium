@@ -12,11 +12,13 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { cn } from "@/utils/utils";
+import { useCustomNavigate } from "@/customization/hooks/use-custom-navigate";
 import { useIsMobile } from "../../../../hooks/use-mobile";
 import type { NavProps } from "../../../../types/templates/types";
 
 export function Nav({ categories, currentTab, setCurrentTab }: NavProps) {
   const isMobile = useIsMobile();
+  const navigate = useCustomNavigate();
 
   return (
     <Sidebar collapsible={isMobile ? "icon" : "none"} className="max-w-[230px]">
@@ -56,7 +58,13 @@ export function Nav({ categories, currentTab, setCurrentTab }: NavProps) {
                 {category.items.map((link) => (
                   <SidebarMenuItem key={link.id}>
                     <SidebarMenuButton
-                      onClick={() => setCurrentTab(link.id)}
+                      onClick={() => {
+                        if (["composer", "notebook", "cloud", "hub"].includes(link.id)) {
+                          navigate(`/${link.id}`);
+                        } else {
+                          setCurrentTab(link.id);
+                        }
+                      }}
                       isActive={currentTab === link.id}
                       data-testid={`side_nav_options_${link.title.toLowerCase().replace(/\s+/g, "-")}`}
                       tooltip={link.title}

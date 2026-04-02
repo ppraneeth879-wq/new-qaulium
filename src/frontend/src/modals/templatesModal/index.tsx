@@ -79,6 +79,7 @@ export default function TemplatesModal({
     {
       title: "Qaulium SDK",
       items: [
+        { title: "Composer IDE", icon: "Code", id: "composer" },
         { title: "Lab Notebook", icon: "BookOpen", id: "notebook" },
         { title: "Qaulium Cloud", icon: "Cloud", id: "cloud" },
         { title: "Qaulium Hub", icon: "Orbit", id: "hub" },

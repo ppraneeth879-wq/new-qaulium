@@ -97,9 +97,9 @@ export default function NotebookPage() {
   };
 
   return (
-    <div className="flex h-full w-full flex-col bg-background overflow-hidden relative">
-      <div className="flex items-center justify-between border-b border-border p-4 bg-muted/30">
-        <h1 className="text-xl font-bold flex items-center gap-2 text-primary">
+    <div className="flex h-full w-full flex-col bg-background overflow-hidden relative selection:bg-primary/20">
+      <div className="flex items-center justify-between border-b border-border/40 p-4 bg-muted/20 backdrop-blur-md z-10 sticky top-0 shadow-sm">
+        <h1 className="text-xl font-bold flex items-center gap-2 text-primary drop-shadow-sm">
           <ForwardedIconComponent name="TerminalSquare" className="h-5 w-5" />
           Lab Notebook
         </h1>
@@ -135,8 +135,8 @@ export default function NotebookPage() {
               </div>
               
               {/* Cell Content */}
-              <div className="flex flex-col rounded-md border border-border overflow-hidden bg-card">
-                  <div className="bg-muted px-4 py-1.5 border-b border-border text-xs flex justify-between items-center text-muted-foreground font-mono">
+              <div className="flex flex-col rounded-md border border-border/50 overflow-hidden bg-card/60 backdrop-blur-md shadow-sm transition-all hover:shadow-md hover:border-primary/50">
+                  <div className="bg-muted/40 backdrop-blur-sm px-4 py-1.5 border-b border-border/50 text-xs flex justify-between items-center text-muted-foreground font-mono">
                     <span>{cell.type === "code" ? "[Python]" : "[Markdown]"}</span>
                   </div>
                   <textarea

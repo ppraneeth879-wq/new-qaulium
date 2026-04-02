@@ -71,11 +71,11 @@ export default function HubPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 overflow-hidden">
         {/* Changed Files */}
-        <div className="border border-border rounded-lg bg-card flex flex-col overflow-hidden">
-          <div className="bg-muted px-4 py-3 border-b border-border font-semibold flex items-center justify-between">
-            <span>Staged Changes</span>
+        <div className="border border-border/50 rounded-lg bg-card/60 backdrop-blur-md flex flex-col overflow-hidden shadow-sm hover:shadow-md transition-all">
+          <div className="bg-muted/40 backdrop-blur-sm px-4 py-3 border-b border-border/50 font-semibold flex items-center justify-between">
+            <span className="drop-shadow-sm">Staged Changes</span>
             {status?.is_dirty && (
-               <span className="text-xs bg-yellow-500/20 text-yellow-600 px-2 py-0.5 rounded-full">Uncommitted</span>
+               <span className="text-xs bg-yellow-500/20 text-yellow-600 px-2 py-0.5 rounded-full drop-shadow-sm">Uncommitted</span>
             )}
           </div>
           <div className="flex-1 overflow-auto p-4 custom-scroll">
@@ -120,10 +120,10 @@ export default function HubPage() {
         </div>
 
         {/* History */}
-        <div className="border border-border rounded-lg bg-card flex flex-col overflow-hidden">
-          <div className="bg-muted px-4 py-3 border-b border-border font-semibold flex items-center justify-between">
-             <span>Commit History</span>
-             <ForwardedIconComponent name="History" className="h-4 w-4 text-muted-foreground" />
+        <div className="border border-border/50 rounded-lg bg-card/60 backdrop-blur-md flex flex-col overflow-hidden shadow-sm hover:shadow-md transition-all">
+          <div className="bg-muted/40 backdrop-blur-sm px-4 py-3 border-b border-border/50 font-semibold flex items-center justify-between">
+             <span className="drop-shadow-sm">Commit History</span>
+             <ForwardedIconComponent name="History" className="h-4 w-4 text-primary drop-shadow-sm" />
           </div>
           <div className="flex-1 overflow-auto p-4 custom-scroll">
             {isLogLoading ? (
